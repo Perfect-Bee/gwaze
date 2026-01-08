@@ -2,11 +2,16 @@ package com.gwaze.member.service;
 
 import com.gwaze.member.dto.MemberCreateRequest;
 import com.gwaze.member.dto.MemberCreateResponse;
+import com.gwaze.member.dto.MemberGetResponse;
 import com.gwaze.member.entity.Member;
 import com.gwaze.member.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -20,5 +25,23 @@ public class MemberService {
         Member member = new Member(request.getName());
         Member savedMember = memberRepository.save(member);
         return new MemberCreateResponse(savedMember.getId(), savedMember.getName());
+    }
+
+    // 전체 조회 기능 finaAll : 있으면 상태 코드 200 OK 생성
+    @Transactional(readOnly = true)
+    // 전체 맴버 응답 dto 목록 형태로 값을 뽑고 싶다 = return도 마찬가지
+    public List<MemberGetResponse> findAll() {
+        // 레포지토리로 DB 조회한 값을 List<Member> 타입으로 반환(엔티티)
+        List<Member> members = memberRepository.findAll();
+        List<MemberGetResponse> dtos = new ArrayList<>(); // 반환타입 설정
+
+        // DB에서 조회한 members에 들어있는 Member(List<Member> 타입)들을 member에 하나씩 저장하여 member라는 변수로 처리
+        for (Member member : members) {
+            // 엔티티의 필요한 값(id, name)만 추출
+            MemberGetResponse dto = new MemberGetResponse(member.getId(), member.getName());
+            // 반환된 dto를 dtos로 저장(dtos = List<조회응답> 타입)
+            dtos.add(dto);
+        }
+        return dtos;
     }
 }
