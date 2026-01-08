@@ -6,7 +6,6 @@ import com.gwaze.member.dto.MemberGetResponse;
 import com.gwaze.member.entity.Member;
 import com.gwaze.member.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +18,7 @@ public class MemberService {
     private final MemberRepository memberRepository;
 
     // 서비스 -entity-> 레포지토리 -> DB
+    // 맴버 생성 기능
     @Transactional
     // 응답 save(요청) : 요청을 받아 맴버를 생성하고 저장한 뒤 생성 결과를 응답으로 반환(name 요청, 해당하는 id값 + name 응답)
     public MemberCreateResponse save(MemberCreateRequest request) {
@@ -43,5 +43,17 @@ public class MemberService {
             dtos.add(dto);
         }
         return dtos;
+    }
+    
+    // 단건 조회 기능
+    @Transactional(readOnly = true)
+    // memberId로 조회하여 해당하는 값을 출력
+    public MemberGetResponse findOne(Long memberId) {
+        // 자바 스프링의 신비로운 기능 : findBy__()는 ()를 찾아줌
+        Member member = memberRepository.findById(memberId).orElseThrow(
+                // 클라이언트 아님. 서버에서만 확인 가능
+                () -> new IllegalArgumentException("존재하지 않는 맴버")
+        );
+        return new MemberGetResponse(member.getId(), member.getName());
     }
 }
